@@ -1,4 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#1c1915"/>
-  <text x="16" y="21" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#f3ead8">EO</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Em">
+  <style>
+    .ground { fill: #f3efe6; }
+    .ink { fill: #1a1612; }
+    .mark { fill: #8e1e16; }
+    @media (prefers-color-scheme: dark) {
+      .ground { fill: #12110e; }
+      .ink { fill: #f4efe6; }
+      .mark { fill: #ff8a72; }
+    }
+  </style>
+  <rect class="ground" width="32" height="32" />
+  <text
+    class="ink"
+    x="16"
+    y="21"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="13"
+    font-style="italic"
+  >Em</text>
+  <rect class="mark" x="7" y="25" width="18" height="1.5" />
 </svg>

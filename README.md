@@ -11,7 +11,8 @@ Open [`src/data/content.ts`](src/data/content.ts).
 - `skillGroups` — the five skill groups. Add or remove items in `items`.
 - `experience` — the timeline, newest first. Each role has `points` (the bullets).
 - `education` and `certifications` — study and credentials. A certification with `status: 'Preparing'` is shown as in progress.
-- `projects` — cards built from her public GitHub repositories. Each description is taken from that repo’s description or README. Set `liveUrl` only when the README itself publishes a live app. Order in this array is the order on the page.
+- `principles` — the How I work section.
+- `projects` — case studies from her public GitHub repositories. `problem`, `did`, and `outcome` come from that repo’s README. `steps` is only for the UI studies (research, wireframes, decisions). Set `liveUrl` only when the README itself publishes a live app. Order in this array is the order on the page.
 
 Do not add a phone number, home address, date of birth, or ID number.
 
@@ -21,7 +22,7 @@ The Download CV button points at `profile.cvUrl`, which is [`public/Emmanuella_M
 
 ### Projects
 
-The Projects section lists public repositories from [github.com/Ella-123-art](https://github.com/Ella-123-art). Forks, empty repositories, and short exercise repos are not included. To feature another repository, add an object to `projects`. To remove one, delete its object. There are no placeholder cards, because more than three repositories were usable.
+The Projects section lists public repositories from [github.com/Ella-123-art](https://github.com/Ella-123-art). Forks, empty repositories, and short exercise repos are not included. To feature another repository, add an object to `projects`. To remove one, delete its object.
 
 ## Run it locally
 
