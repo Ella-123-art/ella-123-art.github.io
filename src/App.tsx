@@ -14,62 +14,8 @@ import {
   type Project,
 } from './data/content'
 
-function useTheme() {
-  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
-    document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-  )
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    document.documentElement.style.colorScheme = theme
-    localStorage.setItem('theme', theme)
-  }, [theme])
-
-  return {
-    theme,
-    toggle: () => setTheme((current) => (current === 'dark' ? 'light' : 'dark')),
-  }
-}
-
-function External({ href, children }: { href: string; children: string }) {
-  return (
-    <a className="link" href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-      <span className="sr"> (opens in a new tab)</span>
-    </a>
-  )
-}
-
-function Cta({
-  href,
-  children,
-  external,
-  download,
-}: {
-  href: string
-  children: string
-  external?: boolean
-  download?: boolean
-}) {
-  return (
-    <p className="section-cta">
-      <a
-        className="cta"
-        href={href}
-        download={download}
-        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      >
-        {children}
-        {external ? <span className="sr"> (opens in a new tab)</span> : null}
-      </a>
-    </p>
-  )
-}
-
 function useReveal<T extends Element>(ref: RefObject<T | null>) {
-  const [shown, setShown] = useState(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const [shown, setShown] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
     if (shown) return
@@ -100,14 +46,25 @@ function Reveal({ children, className }: { children: ReactNode; className?: stri
   )
 }
 
+function External({ href, className, children }: { href: string; className?: string; children: string }) {
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <span className="sr"> (opens in a new tab)</span>
+    </a>
+  )
+}
+
 function Study({ project, index, id }: { project: Project; index: number; id: string }) {
   const ref = useRef<HTMLLIElement>(null)
   const shown = useReveal(ref)
   return (
     <li ref={ref} id={id} className={`study reveal${shown ? ' is-in' : ''}`}>
-      <p className="study-no">{String(index + 1).padStart(2, '0')}</p>
-      <div>
-        <p className="study-kicker">{project.area}</p>
+      <div className="study-banner">
+        <p className="study-no">{String(index + 1).padStart(2, '0')}</p>
+        <span className="badge badge-red">{project.area}</span>
+      </div>
+      <div className="study-body">
         <h3>{project.name}</h3>
         <div className="study-layout">
           <div className="study-copy">
@@ -132,11 +89,14 @@ function Study({ project, index, id }: { project: Project; index: number; id: st
             <div>
               <dt>Links</dt>
               <dd className="study-links">
-                <a className="cta" href={project.url} target="_blank" rel="noopener noreferrer">
+                <External className="btn btn-red" href={project.url}>
                   View repository
-                  <span className="sr"> (opens in a new tab)</span>
-                </a>
-                {project.liveUrl ? <External href={project.liveUrl}>Live app</External> : null}
+                </External>
+                {project.liveUrl ? (
+                  <External className="text-link" href={project.liveUrl}>
+                    Live app
+                  </External>
+                ) : null}
               </dd>
             </div>
           </dl>
@@ -156,21 +116,20 @@ function Study({ project, index, id }: { project: Project; index: number; id: st
   )
 }
 
-function HeroMark() {
-  return (
-    <p className="hero-mark" aria-hidden="true">
-      Em
-    </p>
-  )
-}
-
 export default function App() {
-  const { theme, toggle } = useTheme()
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     document.documentElement.classList.add('reveal-on')
+  }, [])
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
@@ -187,7 +146,7 @@ export default function App() {
       <a className="skip-link" href="#content">
         Skip to content
       </a>
-      <header className="site-header">
+      <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
         <div className="wrap header-bar">
           <a href="#top" className="wordmark">
             <span className="wordmark-mark" aria-hidden="true">
@@ -203,22 +162,21 @@ export default function App() {
             ))}
           </nav>
           <div className="header-tools">
+            <span className="place">{profile.location}</span>
+            <a className="btn btn-red" href={profile.cvUrl} download>
+              Download CV
+            </a>
             <button
               type="button"
-              className="text-button"
-              aria-pressed={theme === 'dark'}
-              onClick={toggle}
-            >
-              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-            </button>
-            <button
-              type="button"
-              className="text-button menu-toggle"
+              className="menu-toggle"
               aria-expanded={open}
               aria-controls="mobile-nav"
+              aria-label={open ? 'Close menu' : 'Open menu'}
               onClick={() => setOpen((value) => !value)}
             >
-              {open ? 'Close' : 'Menu'}
+              <span />
+              <span />
+              <span />
             </button>
           </div>
         </div>
@@ -234,39 +192,41 @@ export default function App() {
       </header>
 
       <main id="content">
-        <section className="mast wrap" id="top" aria-labelledby="intro-heading">
-          <p className="dateline">
-            <span>Portfolio</span>
-            <span className="dateline-rule" aria-hidden="true" />
-            <span>{profile.location}</span>
+        <section className="hero" id="top" aria-labelledby="intro-heading">
+          <p className="hero-mark" aria-hidden="true">
+            Em
           </p>
-          <div className="hero-grid">
-            <HeroMark />
+          <div className="wrap">
+            <p className="eyebrow">{profile.location}</p>
             <h1 id="intro-heading">
               Emmanuella
-              <span className="family">Martey Odetsi</span>
+              <br />
+              <em>Martey Odetsi</em>
             </h1>
-            <div className="hero-side">
-              <p className="kicker">{profile.headline}</p>
-              <p className="lede">{profile.intro}</p>
-              <p className="actions">
-                <a className="cta" href={profile.cvUrl} download>
-                  Download CV
-                </a>
-                <External href={profile.linkedin}>LinkedIn</External>
-                <External href={profile.github}>GitHub</External>
-              </p>
+            <p className="hero-lead">{profile.intro}</p>
+            <div className="hero-actions">
+              <a className="btn btn-red" href={profile.cvUrl} download>
+                Download CV
+              </a>
+              <External className="btn btn-ghost" href={profile.linkedin}>
+                LinkedIn
+              </External>
+              <External className="btn btn-ghost" href={profile.github}>
+                GitHub
+              </External>
             </div>
           </div>
         </section>
 
         <section className="section" id="about" aria-labelledby="about-heading">
-          <div className="wrap section-grid">
-            <p className="section-label">
-              <span>01</span> About
-            </p>
+          <div className="wrap">
             <Reveal>
-              <h2 id="about-heading">Economics first, then the machines.</h2>
+              <div className="section-head">
+                <p className="eyebrow">01 — About</p>
+                <h2 id="about-heading">
+                  Economics first, <em>then the machines.</em>
+                </h2>
+              </div>
               <div className="prose">
                 {about.paragraphs.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
@@ -280,63 +240,73 @@ export default function App() {
                   </div>
                 ))}
               </dl>
-              <Cta href="#story">Read my story</Cta>
+              <div className="actions">
+                <a className="btn btn-gold" href="#story">
+                  Read my story
+                </a>
+              </div>
             </Reveal>
           </div>
         </section>
 
-        <section className="section" id="story" aria-labelledby="story-heading">
-          <div className="wrap section-grid">
-            <p className="section-label">
-              <span>02</span> Story
-            </p>
+        <section className="section section-alt" id="story" aria-labelledby="story-heading">
+          <div className="wrap">
             <Reveal>
-              <h2 id="story-heading">My story</h2>
+              <div className="section-head">
+                <p className="eyebrow">02 — Story</p>
+                <h2 id="story-heading">
+                  My <em>story</em>
+                </h2>
+              </div>
               <div className="prose">
                 {story.paragraphs.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
-              <Cta href={profile.cvUrl} download>
-                Download CV
-              </Cta>
+              <div className="actions">
+                <a className="btn btn-red" href={profile.cvUrl} download>
+                  Download CV
+                </a>
+              </div>
             </Reveal>
           </div>
         </section>
 
         <section className="section" id="practice" aria-labelledby="practice-heading">
-          <div className="wrap section-grid">
-            <p className="section-label">
-              <span>03</span> Practice
-            </p>
+          <div className="wrap">
             <Reveal>
-              <h2 id="practice-heading">How I work</h2>
-              <ol className="principles">
-                {principles.map((item, index) => (
-                  <li key={item.title}>
-                    <h3>
-                      <span className="sr">0{index + 1}. </span>
-                      {item.title}
-                    </h3>
-                    <p>{item.text}</p>
-                  </li>
-                ))}
-              </ol>
-              <Cta href="#projects">See the projects</Cta>
+              <div className="section-head">
+                <p className="eyebrow">03 — Practice</p>
+                <h2 id="practice-heading">
+                  How I <em>work</em>
+                </h2>
+              </div>
             </Reveal>
+            <div className="card-grid">
+              {principles.map((item, index) => (
+                <Principle key={item.title} index={index} title={item.title} text={item.text} />
+              ))}
+            </div>
+            <div className="actions">
+              <a className="btn btn-ghost" href="#projects">
+                See the projects
+              </a>
+            </div>
           </div>
         </section>
 
-        <section className="section" id="experience" aria-labelledby="experience-heading">
-          <div className="wrap section-grid">
-            <p className="section-label">
-              <span>04</span> Work
-            </p>
+        <section className="section section-alt" id="experience" aria-labelledby="experience-heading">
+          <div className="wrap">
             <Reveal>
-              <h2 id="experience-heading">Places and dates</h2>
+              <div className="section-head">
+                <p className="eyebrow">04 — Work</p>
+                <h2 id="experience-heading">
+                  Places and <em>dates</em>
+                </h2>
+              </div>
               <ol className="jobs">
                 {experience.map((job) => (
-                  <li key={`${job.org}-${job.period}`}>
+                  <li className="job" key={`${job.org}-${job.period}`}>
                     <div>
                       <p className="meta">{job.period}</p>
                       <p className="meta">{job.location}</p>
@@ -353,20 +323,24 @@ export default function App() {
                   </li>
                 ))}
               </ol>
-              <Cta href={profile.linkedin} external>
-                LinkedIn
-              </Cta>
+              <div className="actions">
+                <External className="btn btn-gold" href={profile.linkedin}>
+                  LinkedIn
+                </External>
+              </div>
             </Reveal>
           </div>
         </section>
 
         <section className="section" id="study" aria-labelledby="study-heading">
-          <div className="wrap section-grid">
-            <p className="section-label">
-              <span>05</span> Study
-            </p>
+          <div className="wrap">
             <Reveal>
-              <h2 id="study-heading">Degrees</h2>
+              <div className="section-head">
+                <p className="eyebrow">05 — Study</p>
+                <h2 id="study-heading">
+                  Degrees and <em>certificates</em>
+                </h2>
+              </div>
               <div className="records">
                 {education.map((item) => (
                   <article className="record" key={item.credential}>
@@ -379,93 +353,122 @@ export default function App() {
                   </article>
                 ))}
               </div>
-
               <h2 className="subhead" id="certifications">
                 Certificates
               </h2>
-              <div className="records certs">
+              <div className="records">
                 {certifications.map((item) => (
                   <article className="record" key={item.name}>
-                    <p className="meta">
-                      {item.period}
-                      {item.status === 'Preparing' ? ' · Preparing' : ''}
-                    </p>
+                    <p className="meta">{item.period}</p>
                     <div>
+                      <span className={item.status === 'Preparing' ? 'badge badge-gold' : 'badge badge-red'}>
+                        {item.status}
+                      </span>
                       <h3>{item.name}</h3>
                       <p className="meta">{item.issuer}</p>
                     </div>
                   </article>
                 ))}
               </div>
-              <Cta href={`mailto:${profile.email}`}>Email me</Cta>
+              <div className="actions">
+                <a className="btn btn-red" href={`mailto:${profile.email}`}>
+                  Email me
+                </a>
+              </div>
             </Reveal>
           </div>
         </section>
 
-        <section className="section" id="projects" aria-labelledby="projects-heading">
-          <div className="wrap section-grid">
-            <p className="section-label">
-              <span>06</span> Projects
-            </p>
-            <div>
-              <Reveal>
-                <h2 id="projects-heading">Notes from the repositories</h2>
+        <section className="section section-alt" id="projects" aria-labelledby="projects-heading">
+          <div className="wrap">
+            <Reveal>
+              <div className="section-head">
+                <p className="eyebrow">06 — Projects</p>
+                <h2 id="projects-heading">
+                  Notes from the <em>repositories</em>
+                </h2>
                 <p className="prose">
-                  These are public repositories on <External href={profile.github}>github.com/Ella-123-art</External>.
-                  Forks, empty repositories, and short exercises are left out. The Bolt Food checkout and the
+                  These are public repositories on{' '}
+                  <External className="text-link" href={profile.github}>
+                    github.com/Ella-123-art
+                  </External>
+                  . Forks, empty repositories, and short exercises are left out. The Bolt Food checkout and the
                   coursework design system are written up as studies, because that is what the repositories are.
                 </p>
-              </Reveal>
-              <ol className="studies">
-                {projects.map((project, index) => (
-                  <Study
-                    key={project.repo}
-                    id={`project-${project.repo.replace(/^-/, '')}`}
-                    project={project}
-                    index={index}
-                  />
-                ))}
-              </ol>
-              <Cta href={profile.github} external>
+              </div>
+            </Reveal>
+            <ol className="studies">
+              {projects.map((project, index) => (
+                <Study
+                  key={project.repo}
+                  id={`project-${project.repo.replace(/^-/, '')}`}
+                  project={project}
+                  index={index}
+                />
+              ))}
+            </ol>
+            <div className="actions">
+              <External className="btn btn-gold" href={profile.github}>
                 All repositories
-              </Cta>
+              </External>
             </div>
           </div>
         </section>
 
         <section className="section" id="contact" aria-labelledby="contact-heading">
-          <div className="wrap section-grid">
-            <p className="section-label">
-              <span>07</span> Contact
-            </p>
+          <div className="wrap">
             <Reveal>
-              <h2 id="contact-heading">Write to me</h2>
-              <div className="contact-grid">
-                <p className="lede">
-                  I am in {profile.location}. Email is the direct route. LinkedIn and GitHub are the public
-                  record of the work above.
-                </p>
-                <p className="actions">
-                  <a className="cta" href={`mailto:${profile.email}`}>
+              <div className="contact-panel">
+                <div>
+                  <p className="eyebrow">07 — Contact</p>
+                  <h2 id="contact-heading">
+                    Write to <em>me</em>
+                  </h2>
+                  <p className="lede">
+                    I am in {profile.location}. Email is the direct route. LinkedIn and GitHub are the public record
+                    of the work above.
+                  </p>
+                </div>
+                <div className="actions">
+                  <a className="btn btn-red" href={`mailto:${profile.email}`}>
                     Email me
                   </a>
-                  <External href={profile.linkedin}>LinkedIn</External>
-                  <a className="link" href={profile.cvUrl} download>
+                  <External className="btn btn-ghost" href={profile.linkedin}>
+                    LinkedIn
+                  </External>
+                  <a className="btn btn-ghost" href={profile.cvUrl} download>
                     Download CV
                   </a>
-                </p>
+                </div>
               </div>
             </Reveal>
           </div>
         </section>
       </main>
       <footer className="footer">
-        <div className="wrap">
+        <div className="wrap footer-row">
           <p>
             {profile.name}. {profile.location}.
+          </p>
+          <p>
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
           </p>
         </div>
       </footer>
     </>
+  )
+}
+
+function Principle({ index, title, text }: { index: number; title: string; text: string }) {
+  const ref = useRef<HTMLElement>(null)
+  const shown = useReveal(ref)
+  return (
+    <article ref={ref} className={`card reveal${shown ? ' is-in' : ''}`}>
+      <span className="icon-badge" aria-hidden="true">
+        {index + 1}
+      </span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </article>
   )
 }

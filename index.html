@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0e0e" />
     <meta
       name="description"
       content="Emmanuella Martey Odetsi is a cloud and DevSecOps engineer in Tema, Ghana. Portfolio of SQL and AWS work, Linux notes, and UI case studies."
     />
     <meta name="author" content="Emmanuella Martey Odetsi" />
-    <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://ella-123-art.github.io/" />
     <meta property="og:title" content="Emmanuella Martey Odetsi · Cloud & DevSecOps" />
     <meta
@@ -31,21 +31,6 @@
     />
     <meta name="twitter:image" content="https://ella-123-art.github.io/og.png" />
     <title>Emmanuella Martey Odetsi · Cloud & DevSecOps Engineer</title>
-    <script>
-      ;(function () {
-        try {
-          var stored = localStorage.getItem('theme')
-          var theme =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-          if (theme === 'dark') document.documentElement.classList.add('dark')
-          document.documentElement.style.colorScheme = theme
-        } catch (e) {}
-      })()
-    </script>
   </head>
   <body>
     <div id="root"></div>
