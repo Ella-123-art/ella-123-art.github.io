@@ -8,6 +8,7 @@ Open [`src/data/content.ts`](src/data/content.ts).
 
 - `profile` — name, headline, location, email, LinkedIn, GitHub, and the CV link.
 - `about.paragraphs` — the About section. Each string is one paragraph.
+- `story.paragraphs` — the My story section. Each string is one paragraph.
 - `skillGroups` — the five skill groups. Add or remove items in `items`.
 - `experience` — the timeline, newest first. Each role has `points` (the bullets).
 - `education` and `certifications` — study and credentials. A certification with `status: 'Preparing'` is shown as in progress.

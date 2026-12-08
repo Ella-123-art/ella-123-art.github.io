@@ -24,9 +24,18 @@ export const profile = {
 
 export const about = {
   paragraphs: [
-    'I finished a BSc in Economics at the University of Cape Coast (Second Class Honours, Lower Division, 2021–2025; the degree was awarded on 15 August 2025) and an Associate Degree in Computer Science at the University of the People (2023–2025). In April 2026 I started an MSc in Financial Engineering at WorldQuant University.',
+    'I finished a BSc in Economics at the University of Cape Coast (2021–2025) and an Associate Degree in Computer Science at the University of the People (2023–2025). In April 2026 I started an MSc in Financial Engineering at WorldQuant University.',
     'At Namibra I used SQL for analysis and automated reporting, built executive KPI dashboards, and worked on AWS and Google Cloud with Terraform, CloudFormation, CloudWatch, Prometheus and Grafana. I mapped networks with the Maxim Nyansa Foundation, practised Linux at Akwanya Hub, and wrote Knowledge-Centered Service notes during the AWS re/Start programme at AmaliTech.',
     'Before the cloud work I was an administrative assistant at the Volta River Authority and digitized records at the New Juaben Municipal Assembly. I also completed a Python internship during university. At Cape Coast I was Vice President of Coding Ladies, and I helped run workshops for women in tech.',
+  ],
+}
+
+export const story = {
+  paragraphs: [
+    'I studied economics at the University of Cape Coast. While I was still on campus, a neighbor took me on for a Python internship. That was the first time the work was code rather than a course.',
+    'Data engineering was not on offer. After I graduated I joined a cloud programme, including cloud security, because that was the way into the systems side of the work.',
+    'At Cape Coast I was Vice President of Coding Ladies, and I helped run workshops for women in tech. I later went through AWS re/Start at AmaliTech. I earned the AWS Certified Cloud Practitioner in November 2026, and the DTEN UI/UX certificate in September and October 2026.',
+    'I am now on the MSc in Financial Engineering at WorldQuant University, and I am preparing for the EXIN Cyber & IT Security Foundation.',
   ],
 }
 
@@ -186,7 +195,7 @@ export const education = [
     school: 'University of Cape Coast',
     period: '2021 – 2025',
     detail:
-      'Second Class Honours (Lower Division). Awarded 15 August 2025. Coursework included econometrics, mathematical models for economists, and research methods.',
+      'Awarded 15 August 2025. Coursework included econometrics, mathematical models for economists, and research methods.',
   },
 ] as const
 
@@ -375,6 +384,7 @@ export const projects: Project[] = [
 
 export const nav = [
   { href: '#about', label: 'About' },
+  { href: '#story', label: 'Story' },
   { href: '#practice', label: 'Practice' },
   { href: '#experience', label: 'Work' },
   { href: '#study', label: 'Study' },
